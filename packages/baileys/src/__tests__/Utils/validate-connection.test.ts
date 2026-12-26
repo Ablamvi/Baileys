@@ -10,15 +10,15 @@ import {
 import { generateRegistrationNode } from '../../Utils/validate-connection'
 
 describe('Android companion pairing identity', () => {
-	it('uses the Chrome companion ID while keeping the Android phone display', () => {
+	it('uses the Qadeer-compatible Other Web Client ID and Android display', () => {
 		const browser = Browsers.androidPhone('Chrome')
-		expect(getCompanionPlatformId(browser)).toBe('1')
-		expect(getPairingCodePlatform(browser)).toEqual({ id: '1', display: 'Android (Chrome)' })
+		expect(getCompanionPlatformId(browser)).toBe('9')
+		expect(getPairingCodePlatform(browser)).toEqual({ id: '9', display: 'Android (Chrome)' })
 	})
 
-	it('embeds the Chrome companion ID in the Android pairing QR', () => {
+	it('embeds the Android companion ID in the pairing QR', () => {
 		const qr = buildPairingQRData('ref', 'noise', 'identity', 'adv', Browsers.androidPhone('Chrome'))
-		expect(qr.split('#')[1]?.split(',')[4]).toBe('1')
+		expect(qr.split('#')[1]?.split(',')[4]).toBe('9')
 	})
 })
 
