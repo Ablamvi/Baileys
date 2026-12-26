@@ -2,7 +2,11 @@ import { proto } from 'protococktail'
 import { DEFAULT_CONNECTION_CONFIG } from '../../Defaults'
 import { initAuthCreds } from '../../Utils/auth-utils'
 import { Browsers } from '../../Utils/browser-utils'
-import { buildPairingQRData, getCompanionPlatformId, getPairingCodePlatform } from '../../Utils/companion-reg-client-utils'
+import {
+	buildPairingQRData,
+	getCompanionPlatformId,
+	getPairingCodePlatform
+} from '../../Utils/companion-reg-client-utils'
 import { generateRegistrationNode } from '../../Utils/validate-connection'
 
 describe('Android companion pairing identity', () => {
