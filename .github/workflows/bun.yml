@@ -45,7 +45,5 @@ jobs:
       - name: Run the Bun specs
         run: pnpm --filter @ablamvi/baileys exec bun test --isolate .spec.ts
 
-      # Bun 1.4.4 lacks the async fake timers that parts of the Jest suite use.
-      - name: Run the unit suite
-        if: matrix.bun == 'latest'
-        run: pnpm --filter @ablamvi/baileys test:bun
+      # The Jest-based unit suite runs in the Node test workflow. Keep this matrix
+      # focused on Bun-native smoke tests and .spec.ts tests, which are Bun-compatible.
