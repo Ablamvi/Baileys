@@ -101,6 +101,7 @@ const setup = async (config: Partial<UserFacingSocketConfig> = {}) => {
 		auth: state,
 		logger,
 		markOnlineOnConnect: false,
+		browser: ['Mac OS', 'Chrome', '14.4.1'],
 		fireInitQueries: false,
 		retryRequestDelayMs: 0,
 		...(config.autoConnect === false && { reconnect: false }),
