@@ -2,7 +2,21 @@ import { proto } from 'protococktail'
 import { DEFAULT_CONNECTION_CONFIG } from '../../Defaults'
 import { initAuthCreds } from '../../Utils/auth-utils'
 import { Browsers } from '../../Utils/browser-utils'
+import { buildPairingQRData, getCompanionPlatformId, getPairingCodePlatform } from '../../Utils/companion-reg-client-utils'
 import { generateRegistrationNode } from '../../Utils/validate-connection'
+
+describe('Android companion pairing identity', () => {
+	it('uses the Chrome companion ID while keeping the Android phone display', () => {
+		const browser = Browsers.androidPhone('Chrome')
+		expect(getCompanionPlatformId(browser)).toBe('1')
+		expect(getPairingCodePlatform(browser)).toEqual({ id: '1', display: 'Android (Chrome)' })
+	})
+
+	it('embeds the Chrome companion ID in the Android pairing QR', () => {
+		const qr = buildPairingQRData('ref', 'noise', 'identity', 'adv', Browsers.androidPhone('Chrome'))
+		expect(qr.split('#')[1]?.split(',')[4]).toBe('1')
+	})
+})
 
 describe('generateRegistrationNode', () => {
 	it('uses an Android 15 phone companion identity by default', () => {
