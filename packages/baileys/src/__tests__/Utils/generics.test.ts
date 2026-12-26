@@ -16,6 +16,17 @@ import {
 const baileysVersion = DEFAULT_CONNECTION_CONFIG.version
 
 describe('fetchLatestBaileysVersion', () => {
+	it('reads the live WhatsApp Web revision from sw.js', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"client_revision":12345}'))
+
+		await expect(fetchLatestBaileysVersion()).resolves.toEqual({
+			version: [2, 3000, 12345],
+			isLatest: true
+		})
+
+		expect(String(fetchSpy.mock.calls[0]?.[0])).toBe('https://web.whatsapp.com/sw.js')
+	})
+
 	afterEach(() => {
 		jest.restoreAllMocks()
 	})

@@ -3649,11 +3649,17 @@ export const makeMessagesRecvSocket = (config: SocketConfig) => {
 						// hosted accounts, bot fanout), and the phone never answers a resend for them.
 						// WA Web shows a placeholder without asking (WAWebPlaceholder, WAWebUnavailableFanoutPlaceholderType),
 						// so emit the stub with the reason.
-						if (excludedUnavailableType === 'view_once_unavailable_fanout' || excludedUnavailableType === 'view_once') {
+						const isViewOnceUnavailable =
+							excludedUnavailableType === 'view_once_unavailable_fanout' || excludedUnavailableType === 'view_once'
+						if (isViewOnceUnavailable) {
 							msg.key.isViewOnce = true
 						}
 
-						msg.messageStubParameters = [NO_MESSAGE_FOUND_ERROR_TEXT, excludedUnavailableType]
+						msg.messageStubParameters = [
+							NO_MESSAGE_FOUND_ERROR_TEXT,
+							excludedUnavailableType,
+							...(isViewOnceUnavailable ? ['view_once_unavailable'] : [])
+						]
 						acked = true
 						await sendMessageAck(node)
 					} else if (msg.messageStubParameters?.[0] === NO_MESSAGE_FOUND_ERROR_TEXT) {

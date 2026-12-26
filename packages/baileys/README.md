@@ -18,7 +18,9 @@ You may refer to the https://baileys.wiki guide.
 
 This fork defaults to the Android 15 phone companion identity with `Browsers.androidPhone('Chrome')`. Existing `Browsers.android`, `Browsers.macOS`, `Browsers.windows`, and other helpers remain available.
 
-Baileys preserves view-once unavailable-message handling: when WhatsApp sends an unavailable placeholder, the message is identified as view-once and emitted as a stub. This does not retrieve media withheld by WhatsApp from linked devices.
+Baileys identifies view-once unavailable fanouts, marks the message key as view-once, and adds the stable `view_once_unavailable` stub marker while preserving the original unavailable type. This does not retrieve media that WhatsApp withholds from linked devices.
+
+Non-Android companion profiles use the macOS client-platform identity required by recent WhatsApp Web compatibility changes. `fetchLatestBaileysVersion()` reads the live WhatsApp Web service-worker revision.
 
 To switch an existing account to the Android profile, link again using a fresh authentication state.
 
