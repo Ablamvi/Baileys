@@ -44,11 +44,6 @@ export const getCompanionWebClientType = ([os, browserName]: WABrowserDescriptio
 		return os === 'Windows' ? CompanionWebClientType.UWP : CompanionWebClientType.ELECTRON
 	}
 
-	// Android phone companions use Chrome's companion_platform_id in the QR/pairing payload.
-	if (browserName.toLowerCase().includes('android')) {
-		return CompanionWebClientType.CHROME
-	}
-
 	return BROWSER_TO_COMPANION_WEB_CLIENT[browserName] || CompanionWebClientType.OTHER_WEB_CLIENT
 }
 
@@ -75,7 +70,7 @@ const PAIRING_CODE_OS = ['Mac OS', 'Windows', 'Ubuntu']
  */
 export const getPairingCodePlatform = (browser: WABrowserDescription): { id: string; display: string } => {
 	const [os, browserName] = browser
-	// [name, 'Android', ''] is the Android companion, not a web browser
+	// [name, 'Android', ''] is the Android companion profile used by QadeerXTech.
 	if (browserName.toLowerCase().includes('android')) {
 		return { id: getCompanionPlatformId(browser), display: `${browserName} (${os})` }
 	}
