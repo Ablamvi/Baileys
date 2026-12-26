@@ -44,6 +44,11 @@ export const getCompanionWebClientType = ([os, browserName]: WABrowserDescriptio
 		return os === 'Windows' ? CompanionWebClientType.UWP : CompanionWebClientType.ELECTRON
 	}
 
+	// Android phone companions use Chrome's companion_platform_id in the QR/pairing payload.
+	if (browserName.toLowerCase().includes('android')) {
+		return CompanionWebClientType.CHROME
+	}
+
 	return BROWSER_TO_COMPANION_WEB_CLIENT[browserName] || CompanionWebClientType.OTHER_WEB_CLIENT
 }
 
