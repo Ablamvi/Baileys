@@ -17,8 +17,7 @@ import type {
 import { DisconnectReason } from '../Types'
 import { type BinaryNode, getAllBinaryNodeChildren, getBinaryNodeChild, jidDecode } from '../WABinary'
 import { sha256 } from './crypto'
-import { httpFetch } from './http-request'
-import { requestWaWebVersion, VERSION_FETCH_TIMEOUT_MS } from './wa-web-version'
+import { requestWaWebVersion } from './wa-web-version'
 
 /**
  * Saves binary data in JSON and reads it back. Pass `replacer` to `JSON.stringify()` and `reviver` to
