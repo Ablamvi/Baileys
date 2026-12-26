@@ -18,6 +18,20 @@ Join the WhiskeySockets Discord community via the link: https://whiskey.so/disco
 
 You may refer to the https://baileys.wiki guide.
 
+## Android phone companion
+
+This fork defaults to the Android 15 phone companion identity with `Browsers.androidPhone('Chrome')`. Existing `Browsers.android`, `Browsers.macOS`, `Browsers.windows`, and other helpers remain available.
+
+Baileys preserves view-once unavailable-message handling: when WhatsApp sends an unavailable placeholder, the message is identified as view-once and emitted as a stub. This does not retrieve media withheld by WhatsApp from linked devices.
+
+To switch an existing account to the Android profile, link again using a fresh authentication state.
+
+Install with:
+
+```sh
+npm install @ablamvi/baileys
+```
+
 To migrate to v7.0.x: https://baileys.wiki/migration/v7
 
 To migrate to v7.1.x: https://baileys.wiki/migration/v7-1-0
