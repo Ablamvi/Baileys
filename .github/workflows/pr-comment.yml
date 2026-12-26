@@ -45,9 +45,9 @@ jobs:
 
             ```bash
             git clone --branch ${{ github.event.pull_request.head.ref }} --single-branch https://github.com/${{ github.event.pull_request.head.repo.full_name }}.git baileys-pr
-            cd baileys-pr && pnpm install && pnpm --filter libsignal build && pnpm --filter baileys pack
+            cd baileys-pr && pnpm install && pnpm --filter libsignal build && pnpm --filter @ablamvi/baileys pack
             # then, in your own project, install the tarball it produced:
-            #   npm install /absolute/path/to/baileys-pr/packages/baileys/baileys-*.tgz
+            #   npm install /absolute/path/to/baileys-pr/packages/baileys/ablamvi-baileys-*.tgz
             ```
 
             If you encounter any issues or have feedback, feel free to comment as well.
