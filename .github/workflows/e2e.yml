@@ -12,6 +12,11 @@ permissions:
 jobs:
   e2e:
     name: E2E Tests
+    # Bartender is hosted in the original project's private GHCR package.
+    # Enable this job only when our own repository has the required access.
+    # Set the repository variable BARTENDER_E2E_ENABLED to "true" and
+    # configure the BARTENDER_GHCR_TOKEN secret to run these tests.
+    if: ${{ vars.BARTENDER_E2E_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
