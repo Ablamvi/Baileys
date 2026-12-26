@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { cpus } from 'node:os'
+import { symlinkSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -157,9 +158,18 @@ const installTarball = (tgz, projectDir, localDeps = []) => {
 		],
 		{ cwd: projectDir }
 	)
-	// ESM entry that resolves `baileys` exactly like a consumer's `import ... from 'baileys'`
+	// Resolve the installed directory from the package's actual name. The fork is published
+	// as @ablamvi/baileys, while the historical baseline is named baileys.
+	const manifest = tarReadJson(tgz, 'package.json')
+	const installedPkgDir = join(projectDir, 'node_modules', ...manifest.name.split('/'))
+	const consumerAlias = join(projectDir, 'node_modules', 'baileys')
+	if (installedPkgDir !== consumerAlias && !existsSync(consumerAlias)) {
+		symlinkSync(installedPkgDir, consumerAlias, 'dir')
+	}
+
+	// ESM entry resolves the historical specifier used by the API comparison harness.
 	writeFileSync(join(projectDir, 'root-entry.mjs'), "export * from 'baileys'\nexport { default } from 'baileys'\n")
-	return join(projectDir, 'node_modules', 'baileys')
+	return consumerAlias
 }
 
 const globToRegExp = glob => new RegExp(`^${glob.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`)
@@ -286,11 +296,11 @@ const prepareCandidate = () => {
 	}
 
 	const projectDir = join(dir, 'project')
-	const pkgDir = join(projectDir, 'node_modules', 'baileys')
+	let pkgDir = join(projectDir, 'node_modules', 'baileys')
 	// the file-list and manifest checks read the tarball directly
 	if (['runtime', 'socket', 'types'].some(c => only.has(c))) {
 		log(`  installing candidate into ${projectDir}`)
-		installTarball(tgz, projectDir, localDeps)
+		pkgDir = installTarball(tgz, projectDir, localDeps)
 	}
 
 	return { spec: basename(tgz), tgz, projectDir, pkgDir, localDeps }
