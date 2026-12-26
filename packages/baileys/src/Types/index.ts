@@ -48,6 +48,8 @@ export type BrowsersMap = {
 	windows(browser: string): [string, string, string]
 	/** Shows up as an Android device. */
 	android(browser: string): [string, string, string]
+	/** Shows up as an Android 15 phone companion. */
+	androidPhone(browser: string): [string, string, string]
 	/** Shows up as the operating system this process runs on. */
 	appropriate(browser: string): [string, string, string]
 }
