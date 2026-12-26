@@ -73,7 +73,7 @@ jobs:
           pnpm build
 
       - name: Test the report
-        run: pnpm --filter baileys bench:test
+        run: pnpm --filter @ablamvi/baileys bench:test
 
       - name: Compare
-        run: pnpm --filter baileys bench --base "$RUNNER_TEMP/base/packages/baileys"
+        run: pnpm --filter @ablamvi/baileys bench --base "$RUNNER_TEMP/base/packages/baileys"

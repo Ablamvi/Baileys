@@ -27,10 +27,10 @@ jobs:
         run: pnpm lint
 
       - name: Check doc comments
-        run: pnpm --filter baileys docs:coverage
+        run: pnpm --filter @ablamvi/baileys docs:coverage
 
       - name: Check that the guides cover every option
-        run: pnpm --filter baileys docs:guides
+        run: pnpm --filter @ablamvi/baileys docs:guides
 
       - name: Check the examples in the guides
-        run: pnpm --filter baileys docs:examples
+        run: pnpm --filter @ablamvi/baileys docs:examples

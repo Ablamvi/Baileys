@@ -164,7 +164,7 @@ export type SocketConfig = {
 	/**
 	 * The system and browser WhatsApp shows in the list of linked devices, made with {@link Browsers}. A desktop app gets
 	 * more history than a browser.
-	 * @default Browsers.macOS('Chrome')
+	 * @default Browsers.androidPhone('Chrome')
 	 */
 	browser: WABrowserDescription
 	/** A display name to send when registering a new device. Mock servers use it to pick a phone number. */

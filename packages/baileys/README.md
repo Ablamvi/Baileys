@@ -6,17 +6,27 @@
   </picture>
 </h1>
 
-> **Tip:** Baileys is back in active development. See the [project status](https://baileys.wiki/status) for the December 2026 release run and who maintains it.
+**Ablamvi Baileys** is a fork of Baileys, the TypeScript library (with a Rust core) for interacting with the WhatsApp Web API.
 
-Baileys is a TypeScript library (with a Rust core) for interacting with the WhatsApp Web API.
-
-Join the WhiskeySockets Discord community via the link: https://whiskey.so/discord
+Maintained by **Hugues KODO** (`Ablamvi`). Upstream project: https://github.com/WhiskeySockets/Baileys.
 
 # Usage
 
-> **For production, I recommend [Polymorfa](https://polymorfa.com).** I'm Rajeh ([@purpshell](https://github.com/purpshell)), a Baileys maintainer and Polymorfa's co-founder. It hosts your WhatsApp connections and keeps up with protocol changes for you. Baileys stays open source under WhiskeySockets. [Why I recommend it](https://baileys.wiki/production).
-
 You may refer to the https://baileys.wiki guide.
+
+## Android phone companion
+
+This fork defaults to the Android 15 phone companion identity with `Browsers.androidPhone('Chrome')`. Existing `Browsers.android`, `Browsers.macOS`, `Browsers.windows`, and other helpers remain available.
+
+Baileys preserves view-once unavailable-message handling: when WhatsApp sends an unavailable placeholder, the message is identified as view-once and emitted as a stub. This does not retrieve media withheld by WhatsApp from linked devices.
+
+To switch an existing account to the Android profile, link again using a fresh authentication state.
+
+Install with:
+
+```sh
+npm install @ablamvi/baileys
+```
 
 To migrate to v7.0.x: https://baileys.wiki/migration/v7
 
@@ -33,10 +43,6 @@ To migrate to v7.2.x: https://baileys.wiki/migration/v7-2-0
 - [Sentinel Protocol Browser](https://sentinel.polymorfa.com/protocol/explorer?kind=proto-message): free public browser for WhatsApp Web's protobuf messages and MEX queries, run by Polymorfa.
 - [Project status](https://baileys.wiki/status): who maintains Baileys and how releases are made.
 - [Run Baileys in production](https://baileys.wiki/production): self-hosting checklist and managed option.
-
-# Sponsor
-
-If you'd like to financially support this project, you can do so by supporting the current maintainer [here](https://purpshell.dev/sponsor).
 
 # Disclaimer
 > **Caution:** This project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with WhatsApp or any of its subsidiaries or its affiliates.

@@ -1,8 +1,8 @@
 {
-  "name": "baileys",
+  "name": "@ablamvi/baileys",
   "type": "module",
-  "version": "7.3.1",
-  "description": "TypeScript library for the WhatsApp Web API, actively maintained by WhiskeySockets. Docs: https://baileys.wiki",
+  "version": "1.0.0",
+  "description": "Baileys WhatsApp Web API with an Android phone companion profile.",
   "keywords": [
     "baileys",
     "whatsapp",
@@ -12,18 +12,14 @@
     "signal-protocol",
     "automation"
   ],
-  "homepage": "https://baileys.wiki",
+  "homepage": "https://github.com/Ablamvi/Baileys",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/WhiskeySockets/Baileys.git",
+    "url": "git+https://github.com/Ablamvi/Baileys.git",
     "directory": "packages/baileys"
   },
-  "funding": [
-    "https://purpshell.dev/sponsor",
-    "https://github.com/sponsors/jlucaso1"
-  ],
   "license": "MIT",
-  "author": "Rajeh Taher",
+  "author": "Hugues KODO (Ablamvi)",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "files": [
@@ -137,5 +133,14 @@
   },
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "maintainers": [
+    "Ablamvi <https://github.com/Ablamvi>"
+  ],
+  "contributors": [
+    {
+      "name": "Hugues KODO",
+      "url": "https://github.com/Ablamvi"
+    }
+  ]
 }

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to (re)publish, e.g. v7.2.1'
+        description: 'Release tag to (re)publish, e.g. v1.0.0'
         required: true
         type: string
 
@@ -82,7 +82,7 @@ jobs:
           echo "Publishing with dist-tag: $tag"
 
       - name: Build baileys
-        run: pnpm --filter baileys build
+        run: pnpm --filter @ablamvi/baileys build
 
       # npm publish does NOT rewrite the `workspace:` protocol (only pnpm/yarn do) and the
       # root has no `workspaces` field, so the published manifest would keep `workspace:^`
@@ -128,28 +128,15 @@ jobs:
 
       # Each publish is skipped when that version is already on npm, so a rerun finishes a
       # release that failed partway instead of failing on the package that did go out.
-      - name: Publish in NPM (as `baileys`)
+      - name: Publish to npm (@ablamvi/baileys)
         working-directory: packages/baileys
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          if npm view "baileys@$VERSION" version >/dev/null 2>&1; then
-            echo "baileys@$VERSION is already published; skipping."
+          if npm view "@ablamvi/baileys@$VERSION" version >/dev/null 2>&1; then
+            echo "@ablamvi/baileys@$VERSION is already published; skipping."
           else
             npm publish --access public --provenance --tag ${{ steps.dist_tag.outputs.tag }}
-          fi
-
-      - name: Publish in NPM (whiskeysockets scope)
-        working-directory: packages/baileys
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          if npm view "@whiskeysockets/baileys@$VERSION" version >/dev/null 2>&1; then
-            echo "@whiskeysockets/baileys@$VERSION is already published; skipping."
-          else
-            npx json -I -f package.json -e "this.name='@whiskeysockets/baileys'"
-            npm publish --access public --provenance --tag ${{ steps.dist_tag.outputs.tag }}
-            npx json -I -f package.json -e "this.name='baileys'"
           fi
 
       - name: Check for an existing GitHub release
@@ -182,7 +169,7 @@ jobs:
       - name: Rename Pack
         if: steps.existing_release.outputs.exists != 'true'
         working-directory: packages/baileys
-        run: mv *.tgz baileys.tgz
+        run: mv *.tgz ablamvi-baileys.tgz
 
       - name: Create Release
         if: steps.existing_release.outputs.exists != 'true'
@@ -198,6 +185,6 @@ jobs:
           draft: false
           prerelease: false
           files: >
-            packages/baileys/baileys.tgz
+            packages/baileys/ablamvi-baileys.tgz
           gzip: folders
           allow_override: true

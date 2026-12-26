@@ -2,23 +2,23 @@
   "name": "baileys-monorepo",
   "private": true,
   "type": "module",
-  "description": "Monorepo for the Baileys WhatsApp Web library and its WebAssembly bridge",
-  "homepage": "https://github.com/WhiskeySockets/Baileys/",
+  "description": "Ablamvi Baileys fork: WhatsApp Web library with Android phone companion support.",
+  "homepage": "https://github.com/Ablamvi/Baileys",
   "repository": {
-    "url": "git@github.com:WhiskeySockets/Baileys.git"
+    "url": "git@github.com:Ablamvi/Baileys.git"
   },
   "license": "MIT",
   "scripts": {
-    "api-gate": "pnpm --filter baileys api-gate",
-    "build": "pnpm --filter libsignal build && pnpm --filter baileys build",
+    "api-gate": "pnpm --filter @ablamvi/baileys api-gate",
+    "build": "pnpm --filter libsignal build && pnpm --filter @ablamvi/baileys build",
     "build:core": "pnpm --filter baileys-core build",
     "build:libsignal": "pnpm --filter libsignal build",
-    "test": "pnpm --filter baileys test",
-    "test:e2e": "pnpm --filter baileys test:e2e",
-    "lint": "pnpm --filter baileys lint",
-    "lint:fix": "pnpm --filter baileys lint:fix",
-    "format": "pnpm --filter baileys format",
-    "example": "pnpm --filter baileys example",
+    "test": "pnpm --filter @ablamvi/baileys test",
+    "test:e2e": "pnpm --filter @ablamvi/baileys test:e2e",
+    "lint": "pnpm --filter @ablamvi/baileys lint",
+    "lint:fix": "pnpm --filter @ablamvi/baileys lint:fix",
+    "format": "pnpm --filter @ablamvi/baileys format",
+    "example": "pnpm --filter @ablamvi/baileys example",
     "postinstall": "node packages/core/scripts/fetch-prebuilt.mjs"
   },
   "pnpm": {

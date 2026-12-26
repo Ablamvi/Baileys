@@ -5,6 +5,27 @@ import { Browsers } from '../../Utils/browser-utils'
 import { generateRegistrationNode } from '../../Utils/validate-connection'
 
 describe('generateRegistrationNode', () => {
+	it('uses an Android 15 phone companion identity by default', () => {
+		const payload = generateRegistrationNode(initAuthCreds(), DEFAULT_CONNECTION_CONFIG)
+		const props = proto.DeviceProps.decode(payload.devicePairingData!.deviceProps!)
+		expect(DEFAULT_CONNECTION_CONFIG.browser).toEqual(Browsers.androidPhone('Chrome'))
+		expect(payload.userAgent?.platform).toBe(proto.ClientPayload.UserAgent.Platform.ANDROID)
+		expect(payload.userAgent?.osVersion).toBe('15')
+		expect(payload.webInfo).toBeUndefined()
+		expect(props.os).toBe('Chrome')
+		expect(props.platformType).toBe(proto.DeviceProps.PlatformType.ANDROID_PHONE)
+	})
+
+	it('uses the macOS user-agent identity for non-Android profiles', () => {
+		const payload = generateRegistrationNode(initAuthCreds(), {
+			...DEFAULT_CONNECTION_CONFIG,
+			browser: Browsers.macOS('Chrome')
+		})
+		expect(payload.userAgent?.platform).toBe(proto.ClientPayload.UserAgent.Platform.MACOS)
+		expect(payload.userAgent?.device).toBe('Mac')
+	})
+
+
 	it('advertises group history support in the companion history sync config, as WA Web does', () => {
 		const payload = generateRegistrationNode(initAuthCreds(), DEFAULT_CONNECTION_CONFIG)
 		const props = proto.DeviceProps.decode(payload.devicePairingData!.deviceProps!)
