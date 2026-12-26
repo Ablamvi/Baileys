@@ -16,13 +16,14 @@ describe('generateRegistrationNode', () => {
 		expect(props.platformType).toBe(proto.DeviceProps.PlatformType.ANDROID_PHONE)
 	})
 
-	it('uses the macOS user-agent identity for non-Android profiles', () => {
+	it('keeps the original web user-agent identity for non-Android profiles', () => {
 		const payload = generateRegistrationNode(initAuthCreds(), {
 			...DEFAULT_CONNECTION_CONFIG,
 			browser: Browsers.macOS('Chrome')
 		})
-		expect(payload.userAgent?.platform).toBe(proto.ClientPayload.UserAgent.Platform.MACOS)
-		expect(payload.userAgent?.device).toBe('Mac')
+		expect(payload.userAgent?.platform).toBe(proto.ClientPayload.UserAgent.Platform.WEB)
+		expect(payload.userAgent?.device).toBe('Desktop')
+		expect(payload.userAgent?.osVersion).toBe('0.1')
 	})
 
 

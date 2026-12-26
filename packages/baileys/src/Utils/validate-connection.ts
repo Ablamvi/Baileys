@@ -22,11 +22,13 @@ const getUserAgent = (config: SocketConfig): proto.ClientPayload.IUserAgent => {
 			secondary: config.version[1],
 			tertiary: config.version[2]
 		},
-		platform: isAndroid ? proto.ClientPayload.UserAgent.Platform.ANDROID : proto.ClientPayload.UserAgent.Platform.MACOS,
+		platform: isAndroid
+			? proto.ClientPayload.UserAgent.Platform.ANDROID
+			: proto.ClientPayload.UserAgent.Platform.WEB,
 		releaseChannel: proto.ClientPayload.UserAgent.ReleaseChannel.RELEASE,
-		osVersion: isAndroid ? androidVersion : '14.4.1',
-		device: isAndroid ? 'Android' : 'Mac',
-		osBuildNumber: isAndroid ? androidVersion : '23E224',
+		osVersion: isAndroid ? androidVersion : '0.1',
+		device: isAndroid ? 'Android' : 'Desktop',
+		osBuildNumber: isAndroid ? androidVersion : '0.1',
 		localeLanguageIso6391: 'en',
 		mnc: '000',
 		mcc: '000',
