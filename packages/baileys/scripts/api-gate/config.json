@@ -48,6 +48,12 @@
 		{
 			"check": "runtime",
 			"kind": "value-changed",
+			"id": "*:DEFAULT_CONNECTION_CONFIG.browser[*]",
+			"reason": "Intentional default change: use the Android 15 phone companion identity instead of the desktop browser profile; covered by registration-node tests."
+		},
+		{
+			"check": "runtime",
+			"kind": "value-changed",
 			"id": "*:DEFAULT_CONNECTION_CONFIG.version[*]",
 			"reason": "WhatsApp Web version, bumped by the update-version workflow"
 		},
