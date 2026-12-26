@@ -11,7 +11,7 @@ describe('generateRegistrationNode', () => {
 		expect(DEFAULT_CONNECTION_CONFIG.browser).toEqual(Browsers.androidPhone('Chrome'))
 		expect(payload.userAgent?.platform).toBe(proto.ClientPayload.UserAgent.Platform.ANDROID)
 		expect(payload.userAgent?.osVersion).toBe('15')
-		expect(payload.webInfo).toBeUndefined()
+		expect(payload.webInfo).toBeNull()
 		expect(props.os).toBe('Chrome')
 		expect(props.platformType).toBe(proto.DeviceProps.PlatformType.ANDROID_PHONE)
 	})
@@ -26,7 +26,6 @@ describe('generateRegistrationNode', () => {
 		expect(payload.userAgent?.osVersion).toBe('14.4.1')
 		expect(payload.userAgent?.osBuildNumber).toBe('23E224')
 	})
-
 
 	it('advertises group history support in the companion history sync config, as WA Web does', () => {
 		const payload = generateRegistrationNode(initAuthCreds(), DEFAULT_CONNECTION_CONFIG)
