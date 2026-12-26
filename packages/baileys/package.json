@@ -1,7 +1,7 @@
 {
   "name": "@ablamvi/baileys",
   "type": "module",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Baileys WhatsApp Web API with an Android phone companion profile.",
   "keywords": [
     "baileys",
