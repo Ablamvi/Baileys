@@ -213,7 +213,7 @@ describe('requests that take a Node agent', () => {
 	})
 
 	it.each([
-		['fetchLatestBaileysVersion', fetchLatestBaileysVersion, 'raw.githubusercontent.com'],
+		['fetchLatestBaileysVersion', fetchLatestBaileysVersion, 'web.whatsapp.com'],
 		['fetchLatestWaWebVersion', fetchLatestWaWebVersion, 'web.whatsapp.com']
 	] as const)('%s', async (_, request, host) => {
 		const agent = new RefusingAgent()
