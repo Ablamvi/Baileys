@@ -40,11 +40,14 @@ const BROWSER_TO_COMPANION_WEB_CLIENT: Record<string, CompanionWebClientType> = 
  * @returns the number
  */
 export const getCompanionWebClientType = ([os, browserName]: WABrowserDescription): CompanionWebClientType => {
-	if (browserName === 'Desktop') {
+	// Android companion profiles are browser-first: ['Chrome', 'Android', '15'].
+	// Desktop profiles remain OS-first: ['Mac OS', 'Chrome', '14.4.1'].
+	const name = browserName.toLocaleLowerCase().includes('android') ? os : browserName
+	if (name === 'Desktop') {
 		return os === 'Windows' ? CompanionWebClientType.UWP : CompanionWebClientType.ELECTRON
 	}
 
-	return BROWSER_TO_COMPANION_WEB_CLIENT[browserName] || CompanionWebClientType.OTHER_WEB_CLIENT
+	return BROWSER_TO_COMPANION_WEB_CLIENT[name] || CompanionWebClientType.OTHER_WEB_CLIENT
 }
 
 /**
@@ -57,30 +60,16 @@ export const getCompanionPlatformId = (browser: WABrowserDescription): string =>
 	return getCompanionWebClientType(browser).toString()
 }
 
-/** OS names WhatsApp is known to accept in `companion_platform_display`. */
-const PAIRING_CODE_OS = ['Mac OS', 'Windows', 'Ubuntu']
-
 /**
- * The platform fields of a pairing code request. WhatsApp answers it with bad-request when the display
- * has a custom app name, so those fall back to `Chrome` and `Mac OS`. The linked device keeps the
- * configured name, which is sent separately in the registration.
- *
- * @param browser - the `browser` option
- * @returns the number, and the name the phone shows while linking
+ * The platform fields of a pairing-code request.
+ * Android browser descriptions are browser-first; other descriptions are OS-first.
  */
 export const getPairingCodePlatform = (browser: WABrowserDescription): { id: string; display: string } => {
-	const [os, browserName] = browser
-	// [name, 'Android', ''] is the Android companion profile used by QadeerXTech.
-	if (browserName.toLowerCase().includes('android')) {
-		return { id: getCompanionPlatformId(browser), display: `${browserName} (${os})` }
+	const isAndroid = browser[1].toLocaleLowerCase().includes('android')
+	return {
+		id: getCompanionPlatformId(browser),
+		display: isAndroid ? `${browser[0]} (${browser[1]})` : `${browser[1]} (${browser[0]})`
 	}
-
-	const name =
-		browserName === 'Desktop' || Object.keys(BROWSER_TO_COMPANION_WEB_CLIENT).includes(browserName)
-			? browserName
-			: 'Chrome'
-	const knownOs = PAIRING_CODE_OS.includes(os) ? os : 'Mac OS'
-	return { id: getCompanionPlatformId([knownOs, name, browser[2]]), display: `${name} (${knownOs})` }
 }
 
 /**

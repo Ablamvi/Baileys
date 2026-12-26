@@ -184,6 +184,32 @@ export const makeSocket = (config: SocketConfig) => {
 
 	const ws = new WebSocketClient(url, config)
 
+	// WebSocket "open" precedes completion of the WhatsApp Noise handshake.
+	// Pairing registration must wait until finishInit() has completed.
+	let resolveConnectionReady: (() => void) | undefined
+	let rejectConnectionReady: ((error: Error) => void) | undefined
+	let connectionReady: Promise<void>
+	const resetConnectionReady = () => {
+		connectionReady = new Promise<void>((resolve, reject) => {
+			resolveConnectionReady = resolve
+			rejectConnectionReady = reject
+		})
+		// A socket can close before requestPairingCode() is called.
+		connectionReady.catch(() => {})
+	}
+	resetConnectionReady()
+
+	const rejectPendingConnectionReady = (error?: Error) => {
+		if (!rejectConnectionReady) return
+		rejectConnectionReady(
+			error ?? new Boom('Connection closed before the WhatsApp handshake completed', {
+				statusCode: DisconnectReason.connectionClosed
+			})
+		)
+		rejectConnectionReady = undefined
+		resolveConnectionReady = undefined
+	}
+
 	/** send a raw buffer */
 	const sendRawMessage = (data: Uint8Array | Buffer): Promise<void> => {
 		if (!ws.isOpen) {
@@ -869,6 +895,7 @@ export const makeSocket = (config: SocketConfig) => {
 
 	/** connection handshake */
 	const validateConnection = async () => {
+		const generation = connectionGeneration
 		let helloMsg: proto.IHandshakeMessage = {
 			clientHello: { ephemeral: ephemeralKeyPair.public }
 		}
@@ -905,6 +932,11 @@ export const makeSocket = (config: SocketConfig) => {
 			}).finish()
 		)
 		await noise.finishInit()
+		if (generation === connectionGeneration && !closed) {
+			resolveConnectionReady?.()
+			resolveConnectionReady = undefined
+			rejectConnectionReady = undefined
+		}
 	}
 
 	const getAvailablePreKeysOnServer = async () => {
@@ -1237,6 +1269,9 @@ export const makeSocket = (config: SocketConfig) => {
 			return
 		}
 
+		// Reconnection creates a fresh Noise handshake and therefore a fresh barrier.
+		if (connectionGeneration > 0) resetConnectionReady()
+
 		if (status !== 'idle') {
 			// every connection after the first needs its own handshake keys
 			;({ keyPair: ephemeralKeyPair, handler: noise } = makeConnectionNoise())
@@ -1275,6 +1310,7 @@ export const makeSocket = (config: SocketConfig) => {
 		}
 
 		closed = true
+		rejectPendingConnectionReady(error)
 		status = 'closing'
 		logger.info({ trace: error?.stack, initiatedBy }, error ? 'connection errored' : 'connection closed')
 
@@ -1480,6 +1516,7 @@ export const makeSocket = (config: SocketConfig) => {
 
 		const hadConnection = !closed
 		closed = true
+		rejectPendingConnectionReady(error)
 		cancelReconnect()
 		status = 'closing'
 		logger.info({ trace: error?.stack }, error ? 'connection errored' : 'connection closed')
@@ -1702,42 +1739,27 @@ export const makeSocket = (config: SocketConfig) => {
 	}
 
 	const requestPairingCode = async (phoneNumber: string, customPairingCode?: string): Promise<string> => {
+		// Waiting for ws.open alone is insufficient: Noise may still be handshaking.
+		await connectionReady
 		const pairingCode = customPairingCode ?? bytesToCrockford(randomBytes(5))
 
 		if (customPairingCode && customPairingCode?.length !== 8) {
 			throw new Error('Custom pairing code must be exactly 8 chars')
 		}
 
-		const previous = { me: authState.creds.me, pairingCode: authState.creds.pairingCode }
-		const me = {
+		authState.creds.pairingCode = pairingCode
+		authState.creds.me = {
 			id: jidEncode(phoneNumber, 's.whatsapp.net'),
 			name: '~'
 		}
-		authState.creds.pairingCode = pairingCode
-		authState.creds.me = me
 		ev.emit('creds.update', authState.creds)
-		// companion_hello is an RPC in WA Web (WASmaxMdCompanionHelloRPC): wait for the reply,
-		// so a refused request (bad-request, rate-overlimit, ...) rejects instead of returning a code that can never link
-		try {
-			await sendCompanionHello(me.id, pairingCode)
-		} catch (error) {
-			// without this, the next connection would see creds.me and log in with credentials that were never registered.
-			// Leave the creds alone if a later call has replaced them.
-			if (authState.creds.pairingCode === pairingCode && authState.creds.me === me) {
-				authState.creds.pairingCode = previous.pairingCode
-				authState.creds.me = previous.me
-				ev.emit('creds.update', authState.creds)
-			}
-
-			throw error
-		}
-
-		return pairingCode
+		await sendCompanionHello(authState.creds.me.id)
+		return authState.creds.pairingCode
 	}
 
-	const sendCompanionHello = async (jid: string, pairingCode: string) => {
+	const sendCompanionHello = async (jid: string) => {
 		const platform = getPairingCodePlatform(browser)
-		return query({
+		return sendNode({
 			tag: 'iq',
 			attrs: {
 				to: S_WHATSAPP_NET,
@@ -1751,14 +1773,13 @@ export const makeSocket = (config: SocketConfig) => {
 					attrs: {
 						jid,
 						stage: 'companion_hello',
-
 						should_show_push_notification: 'true'
 					},
 					content: [
 						{
 							tag: 'link_code_pairing_wrapped_companion_ephemeral_pub',
 							attrs: {},
-							content: await generatePairingKey(pairingCode)
+							content: await generatePairingKey()
 						},
 						{
 							tag: 'companion_server_auth_key_pub',
@@ -1778,7 +1799,7 @@ export const makeSocket = (config: SocketConfig) => {
 						{
 							tag: 'link_code_pairing_nonce',
 							attrs: {},
-							content: Buffer.alloc(1)
+							content: '0'
 						}
 					]
 				}
@@ -1786,10 +1807,10 @@ export const makeSocket = (config: SocketConfig) => {
 		})
 	}
 
-	async function generatePairingKey(pairingCode: string) {
+	async function generatePairingKey() {
 		const salt = randomBytes(32)
 		const randomIv = randomBytes(16)
-		const key = await derivePairingCodeKey(pairingCode, salt)
+		const key = await derivePairingCodeKey(authState.creds.pairingCode!, salt)
 		const ciphered = aesEncryptCTR(authState.creds.pairingEphemeralKeyPair.public, key, randomIv)
 		return Buffer.concat([salt, randomIv, ciphered])
 	}
