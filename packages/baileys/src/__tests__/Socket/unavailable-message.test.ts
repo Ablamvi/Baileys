@@ -181,7 +181,11 @@ describe('messages the server marks unavailable', () => {
 
 				expect(upserts).toHaveLength(1)
 				expect(upserts[0]!.messageStubType).toBe(proto.WebMessageInfo.StubType.CIPHERTEXT)
-				expect(upserts[0]!.messageStubParameters).toEqual([NO_MESSAGE_FOUND_ERROR_TEXT, expectedReason])
+				expect(upserts[0]!.messageStubParameters).toEqual([
+					NO_MESSAGE_FOUND_ERROR_TEXT,
+					expectedReason,
+					...(expectViewOnce ? ['view_once_unavailable'] : [])
+				])
 				if (expectViewOnce) {
 					expect(upserts[0]!.key.isViewOnce).toBe(true)
 				}
