@@ -78,6 +78,7 @@ const setup = async (creds: Partial<AuthenticationCreds> = {}, config: Partial<S
 		logger,
 		auth: state,
 		markOnlineOnConnect: false,
+		browser: ['Mac OS', 'Chrome', '14.4.1'],
 		...config
 	})
 
