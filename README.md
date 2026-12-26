@@ -4,22 +4,25 @@
   <img alt="Baileys, the TypeScript library for the WhatsApp Web API. Recommended for production by the Baileys maintainer: Polymorfa." src="https://raw.githubusercontent.com/WhiskeySockets/Baileys/refs/heads/master/Media/readme-banner-light.png">
 </picture>
 
-# Baileys monorepo
+# Ablamvi Baileys
 
-This repository hosts five npm packages developed together:
+Maintained by **Hugues KODO** (`Ablamvi`). This repository is a fork of [Baileys](https://github.com/WhiskeySockets/Baileys), preserving its MIT license and upstream notices while adding an Android 15 phone-companion profile.
+
+The WhatsApp Web library in `packages/baileys` is published by this fork as **`@ablamvi/baileys@1.0.0`**.
 
 | Package | Path | Description |
 |---|---|---|
-| [`baileys`](./packages/baileys) | `packages/baileys/` | The TypeScript WhatsApp Web library. Published to npm as `baileys` (and mirrored as `@whiskeysockets/baileys`). |
+| [`@ablamvi/baileys`](./packages/baileys) | `packages/baileys/` | Ablamvi's TypeScript WhatsApp Web library fork with an Android phone companion profile. Published to npm as `@ablamvi/baileys`. |
 | [`baileys-core`](./packages/core) | `packages/core/` | The Rust → WebAssembly core used by `baileys`: binary protocol, Noise, Signal, app-state and message secret crypto. Published to npm as `baileys-core` (and mirrored as `@whiskeysockets/baileys-core`). |
 | [`protococktail`](./packages/proto) | `packages/proto/` | WhatsApp protobuf schema and generated bindings used by `baileys`, versioned `<major>.<WA Web revision>.<patch>`. Published to npm as `protococktail`. |
 | [`libsignal`](./packages/libsignal) | `packages/libsignal/` | Signal sessions and sender keys over a small store interface, built on the core. Successor of libsignal-node 6.x; keeps its session storage format. Published to npm as `libsignal`. |
 | [`baileys-voip`](./packages/voip) | `packages/voip/` | Voice and video calls for Baileys: 1:1 and group calls, call links, audio and video players, on whatsapp-rust's calling stack compiled to WebAssembly. Published to npm as `baileys-voip`. |
 
-If you want to **use Baileys**, install it from npm. You don't need to clone this repo.
+If you want to **use this fork**, install it from npm. You don't need to clone this repo:
 
-> [!TIP]
-> **For production, I recommend [Polymorfa](https://polymorfa.com).** I'm Rajeh ([@purpshell](https://github.com/purpshell)), a Baileys maintainer and Polymorfa's co-founder. It hosts your WhatsApp connections and keeps up with protocol changes for you. Baileys stays open source under WhiskeySockets. [Why I recommend it](https://baileys.wiki/production).
+```bash
+npm install @ablamvi/baileys
+```
 
 If you want to **contribute**, read [`AGENTS.md`](./AGENTS.md). It covers setup, code style, commits, what not to touch, and how the bridge's prebuilt artifact is fetched at install time so contributors don't need a Rust toolchain.
 
@@ -36,7 +39,7 @@ If you want to **contribute**, read [`AGENTS.md`](./AGENTS.md). It covers setup,
 ```bash
 corepack enable
 pnpm install                    # postinstall fetches the pinned prebuilt core from npm
-pnpm build                      # builds libsignal, then the baileys library
+pnpm build                      # builds libsignal, then @ablamvi/baileys
 pnpm test                       # unit + integration tests
 pnpm lint                       # tsc + eslint
 ```
@@ -50,7 +53,7 @@ pnpm build:core
 
 ## Releasing
 
-- **baileys** — tag `v<version>` (the `publish-release` workflow runs `npm publish` from `packages/baileys/`).
+- **@ablamvi/baileys** — tag `v<version>` (the `publish-release` workflow publishes this fork's scoped npm package from `packages/baileys/`).
 - **protococktail** — tag `protococktail@<version>` (the `proto-release` workflow runs `buf breaking`, the Baileys tests and the API gate before publishing). Release it before a baileys version that needs it.
 - **baileys-core** — tag `baileys-core@<version>` (the `core-release` workflow rebuilds the WASM, publishes to npm with provenance, and opens a PR refreshing `dist.sha256`). Release the core before a baileys version that needs it.
 - **libsignal**: tag `libsignal@<version>` (the `libsignal-release` workflow tests and publishes `packages/libsignal/` with provenance). Release it after the core it depends on and before a baileys version that needs it.
